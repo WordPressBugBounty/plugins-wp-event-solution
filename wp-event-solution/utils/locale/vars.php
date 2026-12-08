@@ -68,6 +68,8 @@ $data = [
     // the remote template server, so every configured default (e.g. certificate)
     // shows and stays in sync with \Eventin\Template\StaticTemplateConfig.
     'eventin_static_templates'    => \Eventin\Template\StaticTemplateConfig::localized(),
+    // Site-wide certificate from Template Builder, used when an event has none.
+    'certificate_template'        => (int) etn_get_option( 'certificate_template' ),
     'is_custom_template'          => (bool) get_post_meta( get_the_ID(), 'is_custom', true ),
     'is_dokan_enabled'            => ( \Etn\Core\Addons\Helper::instance()->check_active_module( 'dokan' ) ) ? true : false,
     'seat_map'                    => ( \Etn\Core\Addons\Helper::instance()->check_active_module( 'seat_map' ) ) ? true : false,

@@ -308,7 +308,12 @@ abstract class AbstractBlock {
                 $selector_with_dot = '.' . $selector;
             }
 
-            $css .= ".{$container_class} {$selector_with_dot} {\n";
+            // The class is written twice on purpose: same elements, higher
+            // specificity. Theme rules such as Astra's
+            // "body .wp-block-cover:not(.has-text-color.has-link-color) p"
+            // otherwise beat the colours set in the block settings (white
+            // date text in Event Template Eight's banner turned dark grey).
+            $css .= ".{$container_class}.{$container_class} {$selector_with_dot} {\n";
             
             foreach ( $properties as $property => $value ) {
                 $kebab_property = $this->camel_to_kebab( $property );

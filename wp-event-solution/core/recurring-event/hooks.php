@@ -33,6 +33,9 @@ class Hooks {
         add_action( 'eventin_event_created', [$this, 'create_recurrences'] );
         add_action( 'eventin_event_updated', [$this, 'create_recurrences'] );
 
+        // Quick Edit, classic editor, wp-cli etc. change the password without eventin_event_updated.
+        add_action( 'post_updated', [$this, 'sync_child_password'], 10, 3 );
+
         // change child post action title
         add_filter( 'page_row_actions', [$this, 'child_recurring_event_action'], 10, 2 );
 
@@ -45,6 +48,29 @@ class Hooks {
             add_filter( 'woocommerce_cart_item_permalink', [$this, 'custom_cart_item_permalink'], 10, 3 );
         }
 
+    }
+
+    /**
+     * Copy a recurring event's password to its occurrences whenever it changes,
+     * since every occurrence holds the parent's (possibly protected) content.
+     */
+    public function sync_child_password( $post_id, $post_after, $post_before ) {
+        // Fail closed: only set/change here. Clearing is left to process_existing_recurrence_meta(),
+        // which swaps the content in the same step; clearing here would expose the old protected content.
+        if ( 'etn' !== $post_after->post_type || $post_after->post_parent || '' === $post_after->post_password || $post_after->post_password === $post_before->post_password ) {
+            return;
+        }
+
+        global $wpdb;
+
+        // Every status, trash included, so a restored occurrence doesn't come back unprotected.
+        $child_ids = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_parent = %d AND post_type = 'etn'", $post_id ) );
+
+        // Direct write: wp_update_post would re-run save_post handlers on each child with the parent's request data.
+        foreach ( $child_ids as $child_id ) {
+            $wpdb->update( $wpdb->posts, [ 'post_password' => $post_after->post_password ], [ 'ID' => $child_id ] );
+            clean_post_cache( $child_id );
+        }
     }
 
     /**
@@ -331,6 +357,8 @@ class Hooks {
                 'post_title'    => get_the_title( $parent_post_id ),
                 'post_content'  => $parent_post->post_content,
                 'post_status'   => get_post_status( $parent_post_id ),
+                // Occurrences hold the parent's content, so they share its password (set, changed or removed).
+                'post_password' => $parent_post->post_password,
             ];
 
             $args = wp_parse_args( $parent_metadata, $args );
@@ -704,6 +732,8 @@ class Hooks {
         $data['post_title']     = get_the_title($parent_event->id );
         $data['post_content']   = get_post( $parent_event->id )->post_content;
         $data['post_status']    = get_post_status($parent_event->id );
+        // Without the parent's password the occurrence publishes its protected content to anyone.
+        $data['post_password']  = $post->post_password;
         // Recurrences belong to the same vendor/store as their parent. Without
         // this, a Dokan staff request creates children under the staff account
         // and the store-scoped recurring list immediately hides them.

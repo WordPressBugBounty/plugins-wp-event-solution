@@ -526,11 +526,12 @@ class User_Model {
     /**
      * Create Speaker
      *
-     * @param   array $args Speaker data
+     * @param   array     $args       Speaker data
+     * @param   bool|null $send_email Send the account email; null falls back to the send_user_notification setting.
      *
      * @return integer | WP_Error
      */
-    public function create( $args = [] ) {
+    public function create( $args = [], $send_email = null ) {
 
         $this->data['user_pass'] = wp_generate_password( );
 
@@ -572,7 +573,7 @@ class User_Model {
             $args['role'] = 'etn-'.strtolower( $args['category'] );
         }
 
-        $send_user_notification = etn_get_option( 'send_user_notification', null );
+        $send_user_notification = null === $send_email ? etn_get_option( 'send_user_notification', null ) : ( $send_email ? 'on' : 'off' );
 
         // Only send notification if explicitly set to 'on'
         if($send_user_notification !== 'on') {

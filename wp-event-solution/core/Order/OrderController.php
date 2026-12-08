@@ -2801,6 +2801,9 @@ class OrderController extends WP_REST_Controller {
         $event = new Event_Model( $order->event_id );
         $attendees = $order->get_attendees();
 
+        // Build the mail in the site language, not the clicking admin's (REST runs in the user locale).
+        $switched_locale = switch_to_locale( get_locale() );
+
         // A resend has to use whichever delivery system a real purchase would use —
         // the same branch OrderEmailTrait::send_email() takes. Sending directly
         // regardless of the module made every resent ticket carry the legacy
@@ -2837,6 +2840,10 @@ class OrderController extends WP_REST_Controller {
                     }
                 }
             }
+        }
+
+        if ( $switched_locale ) {
+            restore_previous_locale();
         }
 
         $response = [

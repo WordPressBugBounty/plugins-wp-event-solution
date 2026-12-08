@@ -713,6 +713,45 @@ if ( ! function_exists( 'etn_validate' ) ) {
     }
 }
 
+if ( ! function_exists( 'etn_ticket_file_name' ) ) {
+    /**
+     * PDF file name for one attendee's ticket: event-attendee-ticketid.
+     * Unique per ticket, so two downloads on the same day do not collide.
+     *
+     * @param   int     $attendee_id
+     * @param   string  $attendee_name
+     *
+     * @return  string
+     */
+    function etn_ticket_file_name( $attendee_id, $attendee_name = '' ) {
+        $parts = [
+            get_the_title( (int) get_post_meta( $attendee_id, 'etn_event_id', true ) ),
+            $attendee_name,
+            get_post_meta( $attendee_id, 'etn_unique_ticket_id', true ),
+        ];
+
+        return sanitize_title( implode( '-', array_filter( $parts ) ) ) ?: 'ticket';
+    }
+}
+
+if ( ! function_exists( 'etn_ticket_price_text' ) ) {
+    /**
+     * A ticket's price as shown on the ticket: the order's currency in the
+     * site's currency position, same as the emails ("$20.00", "20.00 €").
+     *
+     * @param   float  $amount
+     * @param   int    $attendee_id
+     *
+     * @return  string Plain text, not escaped.
+     */
+    function etn_ticket_price_text( $amount, $attendee_id ) {
+        $order = (object) [ 'id' => (int) get_post_meta( $attendee_id, 'eventin_order_id', true ) ];
+        $text  = \Etn\Core\Event\Helper::instance()->currency_with_position( number_format( (float) $amount, 2 ), $order );
+
+        return html_entity_decode( (string) $text, ENT_QUOTES, 'UTF-8' );
+    }
+}
+
 if ( ! function_exists( 'etn_get_option' ) ) {
     /**
      * Get option for eventin

@@ -2918,7 +2918,8 @@
              */
             public static function etn_event_archive_pagination_per_page($query)
             {
-                if (! is_admin() && $query->is_main_query() && is_post_type_archive('etn')) {
+                // Same pages as EventTemplate::event_archive_template(), so category/tag pages sort and page like the events archive.
+                if (! is_admin() && $query->is_main_query() && ($query->is_post_type_archive('etn') || $query->is_tax(['etn_category', 'etn_tags']))) {
                     $settings            = etn_get_option();
                     $events_per_page     = ! empty($settings['events_per_page']) ? $settings['events_per_page'] : 10;
                     $event_sorting       = ! empty($settings['archive_event_sorting']) ? $settings['archive_event_sorting'] : "";

@@ -494,7 +494,10 @@ class SpeakerController extends WP_REST_Controller {
 
         $speaker = new User_Model();
 
-        $created = $speaker->create( $data );
+        // Per-request choice from the form; absent means the send_user_notification setting decides.
+        $send_email = null === $request->get_param( 'send_email' ) ? null : rest_sanitize_boolean( $request->get_param( 'send_email' ) );
+
+        $created = $speaker->create( $data, $send_email );
 
         if ( is_wp_error( $created ) ) {
             return new WP_Error( 'create_error', $created->get_error_message(), ['status' => 409] );

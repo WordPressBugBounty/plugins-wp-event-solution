@@ -167,11 +167,8 @@ class OrderModel extends Post_Model {
      * @return  string
      */
     public function get_datetime( $format = 'Y-m-d h:i A') {
-        $post = get_post( $this->id );
-
-        $datetime = new \DateTime( $post->post_date );
-
-        return $datetime->format($format);
+        // Localized for display; every caller only prints this value.
+        return get_the_date( $format, $this->id );
     }
 
     /**

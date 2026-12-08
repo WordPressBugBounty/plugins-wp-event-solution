@@ -47,8 +47,8 @@ $date_format = etn_date_format();
 $time_format = etn_time_format();
 
 $date_line = ( $event->etn_start_date === $event->etn_end_date )
-    ? sprintf( '%s, %s — %s', $event->get_start_datetime( $date_format ), $event->get_start_datetime( $time_format ), $event->get_end_datetime( $time_format ) )
-    : sprintf( '%s %s — %s %s', $event->get_start_datetime( $date_format ), $event->get_start_datetime( $time_format ), $event->get_end_datetime( $date_format ), $event->get_end_datetime( $time_format ) );
+    ? sprintf( '%s, %s — %s', $event->get_start_datetime( $date_format, true ), $event->get_start_datetime( $time_format, true ), $event->get_end_datetime( $time_format, true ) )
+    : sprintf( '%s %s — %s %s', $event->get_start_datetime( $date_format, true ), $event->get_start_datetime( $time_format, true ), $event->get_end_datetime( $date_format, true ), $event->get_end_datetime( $time_format, true ) );
 ?>
 <p style="font-size:14px;color:#556880;margin:4px 0;">
     <?php echo esc_html( $date_line ); ?>

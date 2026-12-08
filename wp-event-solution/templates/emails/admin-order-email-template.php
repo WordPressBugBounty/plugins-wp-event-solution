@@ -44,7 +44,7 @@ defined( 'ABSPATH' ) || exit;
 ?>
 <!--Email Content Area -->
 <?php if ( ! empty( $content ) ) { ?>
-    <p
+    <div
         style="
         font-size: 14px;
         line-height: 22px;
@@ -53,7 +53,7 @@ defined( 'ABSPATH' ) || exit;
         "
     >
         <?php echo wp_kses_post( $content ); ?>
-    </p>
+    </div>
 <?php } else { ?>
     <h1
         style="
@@ -472,9 +472,9 @@ defined( 'ABSPATH' ) || exit;
             $time_format = etn_time_format();
         
             if ( $event->etn_start_date == $event->etn_end_date ) {
-                printf( '%s from %s - %s %s', esc_html( $event->get_start_datetime( $date_format ) ), esc_html( $event->get_start_datetime( $time_format ) ), esc_html( $event->get_end_datetime( $time_format ) ), esc_html( $event->get_timezone() ) );
+                printf( /* translators: 1: date, 2: start time, 3: end time, 4: timezone */ esc_html__( '%1$s from %2$s - %3$s %4$s', 'wp-event-solution' ), esc_html( $event->get_start_datetime( $date_format, true ) ), esc_html( $event->get_start_datetime( $time_format, true ) ), esc_html( $event->get_end_datetime( $time_format, true ) ), esc_html( $event->get_timezone() ) );
             } else {
-                printf( '%s at %s - %s at %s %s', esc_html( $event->get_start_datetime( $date_format ) ), esc_html( $event->get_start_datetime( $time_format ) ), esc_html( $event->get_end_datetime( $date_format ) ), esc_html( $event->get_end_datetime( $time_format ) ), esc_html( $event->get_timezone() ) );
+                printf( /* translators: 1: start date, 2: start time, 3: end date, 4: end time, 5: timezone */ esc_html__( '%1$s at %2$s - %3$s at %4$s %5$s', 'wp-event-solution' ), esc_html( $event->get_start_datetime( $date_format, true ) ), esc_html( $event->get_start_datetime( $time_format, true ) ), esc_html( $event->get_end_datetime( $date_format, true ) ), esc_html( $event->get_end_datetime( $time_format, true ) ), esc_html( $event->get_timezone() ) );
             }
         ?>
         </p>

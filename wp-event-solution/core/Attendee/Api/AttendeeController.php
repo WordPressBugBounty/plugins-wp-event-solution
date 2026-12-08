@@ -251,9 +251,11 @@ class AttendeeController extends WP_REST_Controller {
         }
 
         if ( $search && ! is_numeric( $search ) ) {
-            // $args['s'] = $search;
-
-            $meta_query = array(
+            // The search is one more condition next to the filters above, not a
+            // replacement for them. Replacing $meta_query here dropped the store
+            // scope, so any vendor (or vendor staff) who searched a name read
+            // the matching attendees of every other vendor on the site.
+            $search_query = array(
                 'relation' => 'OR', // 'OR' means any meta key can match
                 array(
                     'key'     => 'etn_name',
@@ -306,6 +308,9 @@ class AttendeeController extends WP_REST_Controller {
                     'compare' => 'LIKE'
                 ),
             );
+
+            $meta_query[]           = $search_query;
+            $meta_query['relation'] = 'AND';
 
             $args['meta_query'] = $meta_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query 
         }
@@ -989,17 +994,21 @@ class AttendeeController extends WP_REST_Controller {
             }
 
             if ( ! empty( $filters['search'] ) ) {
-                $search     = sanitize_text_field( $filters['search'] );
-                $args['meta_query'] = [
+                // Add the search next to the filters. It used to replace them,
+                // so a search exported attendees of every event and status.
+                $search       = sanitize_text_field( $filters['search'] );
+                $meta_query[] = [
                     'relation' => 'OR',
                     [ 'key' => 'etn_name',  'value' => $search, 'compare' => 'LIKE' ],
                     [ 'key' => 'etn_email', 'value' => $search, 'compare' => 'LIKE' ],
                     [ 'key' => 'etn_phone', 'value' => $search, 'compare' => 'LIKE' ],
                     [ 'key' => 'ticket_name', 'value' => $search, 'compare' => 'LIKE' ],
                 ];
-            } elseif ( ! empty( $meta_query ) ) {
+            }
+
+            if ( ! empty( $meta_query ) ) {
                 $meta_query['relation'] = 'AND';
-                $args['meta_query']     = $meta_query;
+                $args['meta_query']     = $meta_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
             }
 
             $ids = ( new Attendee_Model() )->get_ids( $args );
@@ -1129,6 +1138,9 @@ class AttendeeController extends WP_REST_Controller {
             return new WP_Error( 'email_error', __( 'The attendee doesn\'t have valid email', 'wp-event-solution' ) );
         }
 
+        // Build the mail in the site language, not the clicking admin's (REST runs in the user locale).
+        $switched_locale = switch_to_locale( get_locale() );
+
         // A resend has to use whichever delivery system a real purchase would use —
         // mirroring OrderEmailTrait::send_email(). Sending directly regardless of the
         // module made every resent ticket carry the legacy purchase_email
@@ -1141,6 +1153,10 @@ class AttendeeController extends WP_REST_Controller {
             $from = etn_get_email_settings( 'purchase_email' )['from'];
 
             Mail::to( $attendee->etn_email )->from( $from )->send( new AttendeeOrderEmail( $event, $attendee ) );
+
+            if ( $switched_locale ) {
+                restore_previous_locale();
+            }
 
             return rest_ensure_response( [
                 'message' => __( 'Successfully send ticket email', 'wp-event-solution' ),
@@ -1179,6 +1195,10 @@ class AttendeeController extends WP_REST_Controller {
             'event_id'               => $event->id,
             'session_id'             => uniqid(),
         ] );
+
+        if ( $switched_locale ) {
+            restore_previous_locale();
+        }
 
         $response = [
             'message'   => __( 'Successfully send ticket email', 'wp-event-solution' ),
@@ -1223,16 +1243,27 @@ class AttendeeController extends WP_REST_Controller {
     }
 
     /**
-     * Get event ids
+     * Get the ids of the events the current user's store owns.
+     *
+     * Uses the store owner, not the logged-in user. Vendor staff own no events
+     * themselves, so get_current_user_id() gave them an empty attendee list.
+     * This matches Ownership::can_manage_attendee(), which already lets staff
+     * open the same attendees one by one.
      *
      * @return array
      */
     private function get_events_by_author() {
+        $owner_id = Ownership::current_user_owner_id();
+
+        if ( ! $owner_id ) {
+            return [];
+        }
+
         $args = [
             'post_type'      => 'etn',
             'post_status'    => 'any',
             'posts_per_page' => -1,
-            'author'         => get_current_user_id(),
+            'author'         => $owner_id,
             'fields'         => 'ids',
         ];
 
