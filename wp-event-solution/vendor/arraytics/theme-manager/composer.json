@@ -1,0 +1,35 @@
+{
+    "name": "arraytics/theme-manager",
+    "description": "Site Templates for Arraytics plugins: install a theme and import a demo safely.",
+    "type": "library",
+    "license": "GPL-3.0-or-later",
+    "require": {
+        "php": ">=7.3",
+        "awesomemotive/wp-content-importer-v2": "3.0.5"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^9.6",
+        "yoast/phpunit-polyfills": "^1.1",
+        "phpcompatibility/phpcompatibility-wp": "^2.1",
+        "dealerdirect/phpcodesniffer-composer-installer": "^1.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Arraytics\\ThemeManager\\": "src/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        },
+        "platform": {
+            "php": "7.4.33"
+        }
+    },
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/awesomemotive/WordPress-Importer"
+        }
+    ]
+}

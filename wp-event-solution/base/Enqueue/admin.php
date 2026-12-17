@@ -148,6 +148,21 @@ class Admin {
         'publicPath' => plugins_url('../../build/', __FILE__),
         ));
 
+        // Site Templates page: REST root, the Pro state and whether this was a hard reload.
+        wp_add_inline_script(
+            'etn-dashboard',
+            'window.eventinSiteTemplates = ' . wp_json_encode(
+                [
+                    'root'       => 'eventin/site-templates/v1',
+                    'proActive'  => class_exists( 'Wpeventin_Pro' ),
+                    'pricingUrl' => 'https://themewinter.com/eventin/pricing/',
+                    // Ctrl+Shift+R: the page's first load fetches a fresh list instead of the 12-hour saved one.
+                    'hardReload' => class_exists( \Eventin\Vendor\Arraytics\ThemeManager\Manager::class ) && \Eventin\Vendor\Arraytics\ThemeManager\Manager::hard_reload(),
+                ]
+            ) . ';',
+            'before'
+        );
+
         $this->i18n_loader();
 
         $screen    = get_current_screen();

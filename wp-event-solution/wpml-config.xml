@@ -35,9 +35,8 @@
   <custom-field action="copy">etn_event_socials</custom-field>
   <custom-field action="copy">alignment</custom-field>
 
-  <!-- Structural / ID-bearing fields — must stay identical across translations.
-       (Translating an IANA timezone, a serialized schedule, or post-ID arrays
-       corrupts the data; the venue address is a product call to keep verbatim.) -->
+  <!-- Structural values are copied. Schedule IDs are mapped per language in core/wpml/init.php;
+       no type="post-ids" here: WPML's read-time ID filter returns [] for this serialized array. -->
   <custom-field action="copy">event_timezone</custom-field>
   <custom-field action="copy">etn_event_location</custom-field>
   <custom-field action="copy">etn_event_location_type</custom-field>
@@ -65,12 +64,7 @@
   <custom-field action="copy">attende_page_link</custom-field>
 
   <!-- FAQ, attendee fields, certificate, seatmap, RSVP, ticket template -->
-  <!-- etn_event_faq: copy-once = duplicated as a starting draft when a
-       translation is created, then independent. Each language can edit/add/
-       remove/reorder its own FAQ items via the normal post editor — no
-       String Translation detour. Trade-off: structural changes on the original
-       (e.g. adding a new FAQ) do not auto-propagate to existing translations. -->
-  <custom-field action="copy-once">etn_event_faq</custom-field>
+  <custom-field action="translate">etn_event_faq</custom-field>
   <custom-field action="copy-once">attendee_extra_fields</custom-field>
   <custom-field action="copy">certificate_template</custom-field>
   <custom-field action="copy">enable_legacy_certificate_template</custom-field>
@@ -94,18 +88,25 @@
   <custom-field action="copy">copied_media_ids</custom-field>
   <custom-field action="copy">referenced_media_ids</custom-field>
 
-  <!-- Schedule post meta (`etn-schedule` CPT).
-       Operational fields stay synced across translations; display fields are
-       seeded as a draft on translation creation and edited per language.
-       Topic time sub-keys inside `etn_schedule_topics` are kept in sync at
-       runtime by `etn_update_schedule_meta` in core/wpml/init.php — copy-once
-       alone would let topic times diverge across languages on a reschedule. -->
+  <!-- Schedule display fields are translated; operational fields remain shared. -->
   <custom-field action="copy">etn_schedule_date</custom-field>
   <custom-field action="copy">hide_date_on_event_page</custom-field>
-  <custom-field action="copy-once">etn_schedule_day</custom-field>
-  <custom-field action="copy-once">etn_schedule_title</custom-field>
-  <custom-field action="copy-once">etn_schedule_topics</custom-field>
+  <custom-field action="translate">etn_schedule_day</custom-field>
+  <custom-field action="translate">etn_schedule_title</custom-field>
+  <custom-field action="translate">etn_schedule_topics</custom-field>
 </custom-fields>
+
+<custom-fields-texts>
+  <key name="etn_event_faq"><key name="*">
+    <key name="etn_faq_title" />
+    <key name="etn_faq_content" />
+  </key></key>
+  <key name="etn_schedule_topics"><key name="*">
+    <key name="etn_schedule_topic" />
+    <key name="etn_shedule_room" />
+    <key name="etn_shedule_objective" />
+  </key></key>
+</custom-fields-texts>
 
 <custom-types>
   <custom-type translate="1">etn</custom-type>

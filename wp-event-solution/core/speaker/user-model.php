@@ -91,7 +91,7 @@ class User_Model {
      * @return string
      */
     public function get_speaker_title() {
-        $value = get_userdata( $this->id )->display_name ;
+        $value = $this->id ? get_the_author_meta( 'display_name', $this->id ) : ''; // filterable for WPML; falsy id would fall back to the post author
         return $value ? esc_html( $value ) : '';
         
     }        
@@ -291,14 +291,7 @@ class User_Model {
      * @return  string
      */
     public function get_display_name() {
-        $user         = get_userdata( $this->id );
-        $display_name = '';
-
-        if ( $user ) {
-            $display_name = $user->display_name;
-        }
-
-        return $display_name;
+        return $this->id ? (string) get_the_author_meta( 'display_name', $this->id ) : '';
     }
 
     /**

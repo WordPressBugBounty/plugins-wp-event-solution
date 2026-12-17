@@ -9,6 +9,7 @@ $current_event_owner_id = class_exists( '\\Eventin\\AccessControl\\Ownership' )
 $data = [
     'ajax_url'                    => admin_url( 'admin-ajax.php' ),
     'site_url'                    => site_url(),
+    'checkout_url'                => apply_filters( 'wpml_permalink', site_url( 'eventin-purchase/checkout/' ) ),
     'razorpay_webhook_url'        => rest_url( 'eventin/v2/razorpay-webhook' ),
     'fluentcart_refund_sync'      => etn_fluentcart_syncs_refunds(),
     'admin_url'                   => admin_url(),

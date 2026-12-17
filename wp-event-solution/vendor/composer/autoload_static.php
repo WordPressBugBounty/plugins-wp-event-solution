@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit51060d1ef7b9244f23975c06b5e403b1
+class ComposerStaticInit3a3c37a7559483fa505a4b4aabb596fb
 {
     public static $files = array (
         '65bd208c04f25e98cf12b5c37b014f1e' => __DIR__ . '/..' . '/themewinter/email-notification-sdk/src/Utils/global-helpers.php',
@@ -18,6 +18,8 @@ class ComposerStaticInit51060d1ef7b9244f23975c06b5e403b1
         'E' => 
         array (
             'Eventin\\Vendor\\Ens\\' => 19,
+            'Eventin\\Vendor\\AwesomeMotive\\WPContentImporter2\\' => 48,
+            'Eventin\\Vendor\\Arraytics\\ThemeManager\\' => 38,
             'Eventin\\' => 8,
         ),
     );
@@ -30,6 +32,14 @@ class ComposerStaticInit51060d1ef7b9244f23975c06b5e403b1
         'Eventin\\Vendor\\Ens\\' => 
         array (
             0 => __DIR__ . '/..' . '/themewinter/email-notification-sdk/src',
+        ),
+        'Eventin\\Vendor\\AwesomeMotive\\WPContentImporter2\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/awesomemotive/wp-content-importer-v2/src',
+        ),
+        'Eventin\\Vendor\\Arraytics\\ThemeManager\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/arraytics/theme-manager/src',
         ),
         'Eventin\\' => 
         array (
@@ -359,6 +369,8 @@ class ComposerStaticInit51060d1ef7b9244f23975c06b5e403b1
         'Eventin\\Settings' => __DIR__ . '/../..' . '/base/Settings.php',
         'Eventin\\Settings\\Api\\SettingsController' => __DIR__ . '/../..' . '/core/settings/Api/SettingsController.php',
         'Eventin\\SetupNotification\\Api\\SetupNotification' => __DIR__ . '/../..' . '/core/SetupNotification/Api/SetupNotification.php',
+        'Eventin\\SiteTemplates\\SiteTemplates' => __DIR__ . '/../..' . '/core/SiteTemplates/SiteTemplates.php',
+        'Eventin\\SiteTemplates\\SiteTemplatesProvider' => __DIR__ . '/../..' . '/core/SiteTemplates/SiteTemplatesProvider.php',
         'Eventin\\Speaker\\Api\\SpeakerCategoryController' => __DIR__ . '/../..' . '/core/speaker/Api/SpeakerCategoryController.php',
         'Eventin\\Speaker\\Api\\SpeakerController' => __DIR__ . '/../..' . '/core/speaker/Api/SpeakerController.php',
         'Eventin\\Speaker\\SpeakerExporter' => __DIR__ . '/../..' . '/core/speaker/SpeakerExporter.php',
@@ -414,6 +426,35 @@ class ComposerStaticInit51060d1ef7b9244f23975c06b5e403b1
         'Eventin\\Validation\\Rules\\RequiredRule' => __DIR__ . '/../..' . '/base/Validation/Rules/RequiredRule.php',
         'Eventin\\Validation\\Rules\\Rule' => __DIR__ . '/../..' . '/base/Validation/Rules/Rule.php',
         'Eventin\\Validation\\Validator' => __DIR__ . '/../..' . '/base/Validation/Validator.php',
+        'Eventin\\Vendor\\Arraytics\\ThemeManager\\Builders\\Elementor' => __DIR__ . '/..' . '/arraytics/theme-manager/src/Builders/Elementor.php',
+        'Eventin\\Vendor\\Arraytics\\ThemeManager\\Catalog' => __DIR__ . '/..' . '/arraytics/theme-manager/src/Catalog.php',
+        'Eventin\\Vendor\\Arraytics\\ThemeManager\\Cleanup' => __DIR__ . '/..' . '/arraytics/theme-manager/src/Cleanup.php',
+        'Eventin\\Vendor\\Arraytics\\ThemeManager\\Config' => __DIR__ . '/..' . '/arraytics/theme-manager/src/Config.php',
+        'Eventin\\Vendor\\Arraytics\\ThemeManager\\Installer' => __DIR__ . '/..' . '/arraytics/theme-manager/src/Installer.php',
+        'Eventin\\Vendor\\Arraytics\\ThemeManager\\Integrity' => __DIR__ . '/..' . '/arraytics/theme-manager/src/Integrity.php',
+        'Eventin\\Vendor\\Arraytics\\ThemeManager\\Lock' => __DIR__ . '/..' . '/arraytics/theme-manager/src/Lock.php',
+        'Eventin\\Vendor\\Arraytics\\ThemeManager\\Manager' => __DIR__ . '/..' . '/arraytics/theme-manager/src/Manager.php',
+        'Eventin\\Vendor\\Arraytics\\ThemeManager\\Package' => __DIR__ . '/..' . '/arraytics/theme-manager/src/Package.php',
+        'Eventin\\Vendor\\Arraytics\\ThemeManager\\RestController' => __DIR__ . '/..' . '/arraytics/theme-manager/src/RestController.php',
+        'Eventin\\Vendor\\Arraytics\\ThemeManager\\Run' => __DIR__ . '/..' . '/arraytics/theme-manager/src/Run.php',
+        'Eventin\\Vendor\\Arraytics\\ThemeManager\\SiteCheck' => __DIR__ . '/..' . '/arraytics/theme-manager/src/SiteCheck.php',
+        'Eventin\\Vendor\\Arraytics\\ThemeManager\\SiteHealth' => __DIR__ . '/..' . '/arraytics/theme-manager/src/SiteHealth.php',
+        'Eventin\\Vendor\\Arraytics\\ThemeManager\\Sliders' => __DIR__ . '/..' . '/arraytics/theme-manager/src/Sliders.php',
+        'Eventin\\Vendor\\Arraytics\\ThemeManager\\Snapshot' => __DIR__ . '/..' . '/arraytics/theme-manager/src/Snapshot.php',
+        'Eventin\\Vendor\\Arraytics\\ThemeManager\\Sources\\StoreSource' => __DIR__ . '/..' . '/arraytics/theme-manager/src/Sources/StoreSource.php',
+        'Eventin\\Vendor\\Arraytics\\ThemeManager\\Sources\\WporgSource' => __DIR__ . '/..' . '/arraytics/theme-manager/src/Sources/WporgSource.php',
+        'Eventin\\Vendor\\Arraytics\\ThemeManager\\Steps\\ContentImporter' => __DIR__ . '/..' . '/arraytics/theme-manager/src/Steps/ContentImporter.php',
+        'Eventin\\Vendor\\Arraytics\\ThemeManager\\Steps\\ContentStep' => __DIR__ . '/..' . '/arraytics/theme-manager/src/Steps/ContentStep.php',
+        'Eventin\\Vendor\\Arraytics\\ThemeManager\\Steps\\FinishStep' => __DIR__ . '/..' . '/arraytics/theme-manager/src/Steps/FinishStep.php',
+        'Eventin\\Vendor\\Arraytics\\ThemeManager\\Steps\\LinkStep' => __DIR__ . '/..' . '/arraytics/theme-manager/src/Steps/LinkStep.php',
+        'Eventin\\Vendor\\Arraytics\\ThemeManager\\Steps\\SettingsStep' => __DIR__ . '/..' . '/arraytics/theme-manager/src/Steps/SettingsStep.php',
+        'Eventin\\Vendor\\Arraytics\\ThemeManager\\ThemeTypes' => __DIR__ . '/..' . '/arraytics/theme-manager/src/ThemeTypes.php',
+        'Eventin\\Vendor\\Arraytics\\ThemeManager\\Version' => __DIR__ . '/..' . '/arraytics/theme-manager/src/Version.php',
+        'Eventin\\Vendor\\AwesomeMotive\\WPContentImporter2\\Importer' => __DIR__ . '/..' . '/awesomemotive/wp-content-importer-v2/src/Importer.php',
+        'Eventin\\Vendor\\AwesomeMotive\\WPContentImporter2\\WPImporterLogger' => __DIR__ . '/..' . '/awesomemotive/wp-content-importer-v2/src/WPImporterLogger.php',
+        'Eventin\\Vendor\\AwesomeMotive\\WPContentImporter2\\WPImporterLoggerCLI' => __DIR__ . '/..' . '/awesomemotive/wp-content-importer-v2/src/WPImporterLoggerCLI.php',
+        'Eventin\\Vendor\\AwesomeMotive\\WPContentImporter2\\WXRImportInfo' => __DIR__ . '/..' . '/awesomemotive/wp-content-importer-v2/src/WXRImportInfo.php',
+        'Eventin\\Vendor\\AwesomeMotive\\WPContentImporter2\\WXRImporter' => __DIR__ . '/..' . '/awesomemotive/wp-content-importer-v2/src/WXRImporter.php',
         'Eventin\\Vendor\\Ens\\Assets\\Enqueue' => __DIR__ . '/..' . '/themewinter/email-notification-sdk/src/Assets/Enqueue.php',
         'Eventin\\Vendor\\Ens\\Base\\ForwardCalls' => __DIR__ . '/..' . '/themewinter/email-notification-sdk/src/Base/ForwardCalls.php',
         'Eventin\\Vendor\\Ens\\Base\\PostModel' => __DIR__ . '/..' . '/themewinter/email-notification-sdk/src/Base/PostModel.php',
@@ -439,9 +480,9 @@ class ComposerStaticInit51060d1ef7b9244f23975c06b5e403b1
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit51060d1ef7b9244f23975c06b5e403b1::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit51060d1ef7b9244f23975c06b5e403b1::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit51060d1ef7b9244f23975c06b5e403b1::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit3a3c37a7559483fa505a4b4aabb596fb::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit3a3c37a7559483fa505a4b4aabb596fb::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit3a3c37a7559483fa505a4b4aabb596fb::$classMap;
 
         }, null, ClassLoader::class);
     }

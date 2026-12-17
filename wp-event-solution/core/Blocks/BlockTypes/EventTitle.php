@@ -30,7 +30,9 @@ class EventTitle extends AbstractBlock {
      */
     protected function render( $attributes, $content, $block ) {
         $container_class = ! empty( $attributes['containerClassName'] ) ? $attributes['containerClassName'] : '';
-        $tag = ! empty( $attributes['htmlTag'] ) ? $attributes['htmlTag'] : 'h2';
+        // htmlTag lands in the tag-name slot; esc_attr() can't protect that, so allow-list it.
+        $allowed_tags = [ 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div', 'span' ];
+        $tag          = ! empty( $attributes['htmlTag'] ) && in_array( $attributes['htmlTag'], $allowed_tags, true ) ? $attributes['htmlTag'] : 'h2';
         $styles = ! empty( $attributes['styles'] ) ? $attributes['styles'] : [];
 
         if ( $this->is_editor() ) {
@@ -55,8 +57,8 @@ class EventTitle extends AbstractBlock {
 
         <div class="<?php echo esc_attr( $container_class ); ?>">
             <div class="eventin-block-container">
-                <<?php echo esc_attr($tag); ?> class="etn-event-entry-title"><?php echo esc_html( $event->get_title() ); ?>
-                </<?php echo esc_attr($tag); ?>>
+                <<?php echo tag_escape( $tag ); ?> class="etn-event-entry-title"><?php echo esc_html( $event->get_title() ); ?>
+                </<?php echo tag_escape( $tag ); ?>>
             </div>
         </div>
         <?php

@@ -1164,7 +1164,7 @@ class Hooks {
         $validate_ticket         = $eventin_order->validate_ticket(true);
 
         if ( is_wp_error( $validate_ticket ) ) {
-            wp_redirect( site_url( 'eventin-purchase/checkout/#/failed?action=ticket-limit-exit' ) );
+            wp_redirect( apply_filters( 'wpml_permalink', site_url( 'eventin-purchase/checkout/' ) ) . '#/failed?action=ticket-limit-exit' );
 		    exit();
         }
      
@@ -1196,7 +1196,12 @@ class Hooks {
         }
 
 		// Redirect to Eventin  thank you page
-		wp_redirect( site_url( $this->get_thankyou_redirect_path( $wc_order ) ) );
+		$redirect_parts = explode( '#', $this->get_thankyou_redirect_path( $wc_order ), 2 );
+		$redirect_url   = apply_filters( 'wpml_permalink', site_url( $redirect_parts[0] ) );
+		if ( isset( $redirect_parts[1] ) ) {
+			$redirect_url .= '#' . $redirect_parts[1];
+		}
+		wp_redirect( $redirect_url );
 		exit();
 	}
 

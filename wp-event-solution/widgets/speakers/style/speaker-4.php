@@ -24,7 +24,7 @@ if ( !empty( $data ) ) {
                     <div class="etn-speaker-content">
                         <h3 class="etn-title etn-speaker-title">
                             <a href="<?php echo esc_url( Helper::get_author_page_url_by_id($value->data->ID) ); ?>">
-                                <?php echo esc_html($value->data->display_name); ?>
+                                <?php echo esc_html(get_the_author_meta( 'display_name', $value->data->ID )); ?>
                             </a>
                         </h3>
                         <?php if (!empty($settings['show_designation_style_4']) && $settings['show_designation_style_4'] === 'yes') : ?>

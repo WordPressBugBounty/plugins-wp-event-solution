@@ -129,6 +129,13 @@ class Menu implements HookableInterface {
                 'position'   => 7,
 			],
             [
+                // The SDK routes need manage_options, so the entry is for admins only.
+                'title'      => __( 'Site Templates', 'wp-event-solution' ),
+                'capability' => 'manage_options',
+                'url'        => 'admin.php?page=' . $this->menu_slug . '#/site-templates',
+                'position'   => 8,
+            ],
+            [
                 'title'      => __( 'Settings', 'wp-event-solution' ),
                 'capability' => 'etn_manage_setting',
                 'url'        => 'admin.php?page=' . $this->menu_slug . '#/settings',

@@ -8,5 +8,7 @@ $baseDir = dirname($vendorDir);
 return array(
     'UninstallerForm\\' => array($vendorDir . '/themewinter/uninstaller_form/src'),
     'Eventin\\Vendor\\Ens\\' => array($vendorDir . '/themewinter/email-notification-sdk/src'),
+    'Eventin\\Vendor\\AwesomeMotive\\WPContentImporter2\\' => array($vendorDir . '/awesomemotive/wp-content-importer-v2/src'),
+    'Eventin\\Vendor\\Arraytics\\ThemeManager\\' => array($vendorDir . '/arraytics/theme-manager/src'),
     'Eventin\\' => array($baseDir . '/base', $baseDir . '/core'),
 );

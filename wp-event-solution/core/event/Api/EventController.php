@@ -1766,6 +1766,8 @@ class EventController extends WP_REST_Controller {
             $ticket['waiting_list_count']  = '' !== $slug && !empty($waiting_list_counts[$slug]) ? intval($waiting_list_counts[$slug]) : 0;
         }
         unset($ticket);
+        // Display-only labels; etn_ticket_name stays the order identifier.
+        $ticket_variations = apply_filters( 'eventin_ticket_variations_display', $ticket_variations, $id );
         $settings_options   = get_option( 'etn_event_options' );      
         $seat_map_switcher = ! metadata_exists( 'post', $id, 'enable_seatmap' ) && $seat_plan ? true : $enable_seatmap;
 

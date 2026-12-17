@@ -3688,8 +3688,10 @@
                         // Children are only attached to the original-language parent — when a
                         // visitor opens a translation, normalize back to that original ID so
                         // the children don't disappear from the page.
+                        $wpml_lang = '';
                         if ( class_exists( 'Etn_Wpml' ) ) {
                             $single_event_id = \Etn_Wpml::original_id( $single_event_id, 'post_etn' );
+                            $wpml_lang       = \Etn_Wpml::post_lang( $single_event_id );
                         }
 
                         //if post type is etn and post has this is as parent-id
@@ -3698,7 +3700,14 @@
                             'post_type'   => 'etn',
                             'post_status' => current_user_can('edit_posts') ? ['publish', 'private', 'draft', 'pending'] : 'publish',
                         ];
+                        // WPML rewrites post_parent to the current-language translation; query in the original's language.
+                        if ( $wpml_lang ) {
+                            \Etn_Wpml::switch_lang( $wpml_lang );
+                        }
                         $children = get_children($args);
+                        if ( $wpml_lang ) {
+                            \Etn_Wpml::restore_lang();
+                        }
 
                         if (! empty($children)) {
                             return $children;

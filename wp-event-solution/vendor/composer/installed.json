@@ -1,6 +1,104 @@
 {
     "packages": [
         {
+            "name": "arraytics/theme-manager",
+            "version": "dev-main",
+            "version_normalized": "dev-main",
+            "source": {
+                "type": "git",
+                "url": "git@github.com:themewinter/theme-manager-sdk.git",
+                "reference": "678ab2d2770e8397f4af8bee463f6dce368a2b0c"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/themewinter/theme-manager-sdk/zipball/678ab2d2770e8397f4af8bee463f6dce368a2b0c",
+                "reference": "678ab2d2770e8397f4af8bee463f6dce368a2b0c",
+                "shasum": ""
+            },
+            "require": {
+                "awesomemotive/wp-content-importer-v2": "3.0.5",
+                "php": ">=7.3"
+            },
+            "require-dev": {
+                "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+                "phpcompatibility/phpcompatibility-wp": "^2.1",
+                "phpunit/phpunit": "^9.6",
+                "yoast/phpunit-polyfills": "^1.1"
+            },
+            "time": "2026-12-13T03:20:56+00:00",
+            "default-branch": true,
+            "type": "library",
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "Eventin\\Vendor\\Arraytics\\ThemeManager\\": "src/"
+                }
+            },
+            "license": [
+                "GPL-3.0-or-later"
+            ],
+            "description": "Site Templates for Arraytics plugins: install a theme and import a demo safely.",
+            "support": {
+                "source": "https://github.com/themewinter/theme-manager-sdk/tree/main",
+                "issues": "https://github.com/themewinter/theme-manager-sdk/issues"
+            },
+            "install-path": "../arraytics/theme-manager"
+        },
+        {
+            "name": "awesomemotive/wp-content-importer-v2",
+            "version": "v3.0.5",
+            "version_normalized": "3.0.5.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/awesomemotive/WordPress-Importer.git",
+                "reference": "d0628afdbe2bcdde408e66b284e4cc30d7cc711d"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/awesomemotive/WordPress-Importer/zipball/d0628afdbe2bcdde408e66b284e4cc30d7cc711d",
+                "reference": "d0628afdbe2bcdde408e66b284e4cc30d7cc711d",
+                "shasum": ""
+            },
+            "time": "2023-11-20T09:13:11+00:00",
+            "type": "library",
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "Eventin\\Vendor\\AwesomeMotive\\WPContentImporter2\\": "src/"
+                }
+            },
+            "license": [
+                "GPL-2.0+"
+            ],
+            "authors": [
+                {
+                    "name": "Gregor Capuder",
+                    "email": "capuderg@gmail.com"
+                },
+                {
+                    "name": "Primoz Cigler",
+                    "email": "primoz@proteusnet.com"
+                },
+                {
+                    "name": "Humanmade contributors",
+                    "homepage": "https://github.com/humanmade/WordPress-Importer/graphs/contributors"
+                }
+            ],
+            "description": "Improved WP content importer used in OCDI plugin.",
+            "keywords": [
+                "awesomemotive",
+                "content",
+                "import",
+                "theme",
+                "wordpress",
+                "wp"
+            ],
+            "support": {
+                "source": "https://github.com/awesomemotive/WordPress-Importer/tree/v3.0.5"
+            },
+            "install-path": "../awesomemotive/wp-content-importer-v2"
+        },
+        {
             "name": "themewinter/email-notification-sdk",
             "version": "dev-emarat/update-flow-calculation-logic",
             "version_normalized": "dev-emarat/update-flow-calculation-logic",

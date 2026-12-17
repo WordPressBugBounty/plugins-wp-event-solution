@@ -20,17 +20,43 @@
         "wp": "vendor/bin/wp",
         "make-pot": "vendor/bin/wp i18n make-pot . languages/wp-event-solution.pot --exclude=src,node_modules,vendor,build,.git,tools --skip-js",
         "scope-sdk": "@php tools/scope-notification-sdk.php",
+        "strauss": [
+            "@composer reinstall arraytics/theme-manager awesomemotive/wp-content-importer-v2 --no-scripts --no-interaction",
+            "@php bin/get-strauss.php",
+            "@php bin/strauss.phar",
+            "@php -r \"@unlink( 'vendor/composer/autoload_aliases.php' ); @unlink( 'vendor/composer/autoload_alias.php' );\""
+        ],
         "post-install-cmd": [
+            "@strauss",
             "@php tools/scope-notification-sdk.php",
             "@composer dump-autoload -o"
         ],
         "post-update-cmd": [
+            "@strauss",
             "@php tools/scope-notification-sdk.php",
             "@composer dump-autoload -o"
         ]
     },
     "config": {
         "process-timeout": 0
+    },
+    "extra": {
+        "strauss": {
+            "target_directory": "vendor",
+            "namespace_prefix": "Eventin\\Vendor\\",
+            "classmap_prefix": "Eventin_Vendor_",
+            "constant_prefix": "EVENTIN_VENDOR_",
+            "packages": [
+                "arraytics/theme-manager"
+            ],
+            "update_call_sites": false,
+            "delete_vendor_packages": true,
+            "exclude_from_copy": {
+                "file_patterns": [
+                    "#/theme-manager/(?!src/|composer\\.json$)#"
+                ]
+            }
+        }
     },
     "authors": [
         {
@@ -39,10 +65,19 @@
         }
     ],
     "require": {
+        "arraytics/theme-manager": "dev-main",
         "themewinter/uninstaller_form": "dev-main",
         "themewinter/email-notification-sdk": "dev-emarat/update-flow-calculation-logic"
     },
     "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/themewinter/theme-manager-sdk"
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/awesomemotive/WordPress-Importer"
+        },
         {
             "type": "vcs",
             "url": "https://github.com/themewinter/uninstaller_form"

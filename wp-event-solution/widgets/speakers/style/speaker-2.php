@@ -33,7 +33,7 @@ defined( 'ABSPATH' ) || exit;
             <div class="etn-col-lg-<?php echo esc_attr($etn_speaker_col); ?> etn-col-md-6">
                 <div class="etn-speaker-item">
                     <div class="etn-speaker-thumb">
-                        <a href="<?php echo esc_url(get_the_permalink($value->data->ID)); ?>" class="etn-img-link" aria-label="<?php echo esc_html($value->data->display_name); ?>">
+                        <a href="<?php echo esc_url(get_the_permalink($value->data->ID)); ?>" class="etn-img-link" aria-label="<?php echo esc_html(get_the_author_meta( 'display_name', $value->data->ID )); ?>">
                             <img src="<?php echo esc_url($etn_speaker_image); ?>" alt="">
                         </a>
                         <div class="etn-speakers-social">
@@ -53,7 +53,7 @@ defined( 'ABSPATH' ) || exit;
                         </div>
                     </div>
                     <div class="etn-speaker-content">
-                        <h3 class="etn-title etn-speaker-title"><a href="<?php echo esc_url( Helper::get_author_page_url_by_id($value->data->ID) ); ?>"><?php echo esc_html($value->data->display_name); ?></a> </h3>
+                        <h3 class="etn-title etn-speaker-title"><a href="<?php echo esc_url( Helper::get_author_page_url_by_id($value->data->ID) ); ?>"><?php echo esc_html(get_the_author_meta( 'display_name', $value->data->ID )); ?></a> </h3>
                         <p>
                             <?php echo Helper::kses($etn_speaker_designation); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Helper::kses() wraps wp_kses() with an allowed tags list. ?>
                         </p>

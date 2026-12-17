@@ -52,7 +52,7 @@ $checkout_url = $valid ? add_query_arg(
         'order_id'    => $order_id,
         'order_token' => $order_token,
     ],
-    site_url( 'eventin-purchase/checkout/' )
+    apply_filters( 'wpml_permalink', site_url( 'eventin-purchase/checkout/' ) )
 ) : '';
 
 // ----------------------------------------------------------------

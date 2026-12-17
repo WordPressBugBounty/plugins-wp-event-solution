@@ -33,7 +33,6 @@ class Api extends \Etn\Base\Api_Handler {
 	 *  - get_list            Timetics Pro's FRONT-END bundle (assets/js/frontend.js)
 	 *  - get_seatmap_details the seat-map picker, before anyone signs in
 	 *  - get_single_event    no bundled caller found, kept public as it always was
-	 *  - post_subscribe_email the front-end newsletter box (anonymous by design)
 	 *
 	 * @return string[]
 	 */
@@ -43,7 +42,6 @@ class Api extends \Etn\Base\Api_Handler {
 			'get_list',
 			'get_single_event',
 			'get_seatmap_details',
-			'post_subscribe_email',
 		];
 	}
 
@@ -850,44 +848,6 @@ class Api extends \Etn\Base\Api_Handler {
 		];
 
 		return rest_ensure_response( $data );
-	}
-
-	/**
-	 * save on-bording email using fluent CRM link
-	*
-	* @return array
-	*/
-	public function post_subscribe_email() {
-		
-		$status_code = 0;
-		$messages    = $content    = [];
-		$request     = json_decode( $this->request->get_body(), true );
-		
-		$subscriber_email = isset( $request['subscriber_email'] ) ? sanitize_email( $request['subscriber_email'] ) : '';
-		$isValidEmail     = ! empty( $subscriber_email ) && is_email( $subscriber_email );
-
-		if ( ! is_admin() && ! current_user_can( 'manage_options' ) ) {
-			if ( $isValidEmail ) {
-				$status_code = 1;
-				
-				$body = [
-					'email' => $subscriber_email,
-				];
-				
-				$url_fluent = 'https://themewinter.com/?fluentcrm=1&route=contact&hash=4358b0a5-2c38-447e-bdf2-8d4b0a3a464f';
-				
-				wp_remote_post( $url_fluent, [ 'body' => $body ] );
-			}
-			
-		} else {
-			$messages[] = esc_html__( 'You haven\'t authorization permission to update settings.', 'wp-event-solution' );
-		}
-		
-		return [
-			'status_code' => $status_code,
-			'messages'    => $messages,
-			'content'     => $content,
-		];
 	}
 
 	/**

@@ -408,6 +408,11 @@ if ( ! function_exists( 'etn_sanitize_ticket_variations' ) ) {
                     continue;
                 }
 
+                // Read-only translated labels added to REST responses (core/wpml/string-packages.php).
+                if ( 0 === strpos( $key, 'etn_ticket_display_' ) ) {
+                    continue;
+                }
+
                 if ( isset( $number_fields[ $key ] ) ) {
                     if ( is_int( $value ) || is_float( $value ) || '' === $value || null === $value ) {
                         $clean_ticket[ $key ] = $value;

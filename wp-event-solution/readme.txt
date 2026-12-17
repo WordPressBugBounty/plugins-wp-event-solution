@@ -3,7 +3,7 @@ Contributors: arraytics, ehsanriyadh
 Tags: event calendar, event manager, event registration, event tickets, event management, events, RSVP
 Requires at least: 6.2
 Tested up to: 7.1
-Stable tag: 4.1.32
+Stable tag: 4.1.33
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: [https://www.gnu.org/licenses/gpl-2.0.html](https://www.gnu.org/licenses/gpl-2.0.html)
@@ -346,6 +346,17 @@ No. Eventin provides an onboarding flow, pre-built templates, and a template bui
 Please report security vulnerabilities in the WP Event Solution plugin through the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp/5b5e63df-930d-4f15-9bf8-db51f5732488).
 
 == Changelog ==
+
+= 4.1.33 (December 17, 2026) =
+New: Site Templates - Import a ready-made demo site from Eventin > Site Templates, with a backup option, progress bar, cancel and retry.
+Improvement: WPML - Event tickets, FAQs, schedules and speaker details can now be translated.
+Tweak: Admin - Updated Free vs Pro page and a new Eventin Pro card on the dashboard.
+Fix: Security - Contributors could add harmful script through the ticket stock and quantity messages on the front end.
+Fix: Security - Contributors could add harmful script through the HTML tag setting of the Event Title block.
+Fix: Security - Visitors could add any email address to our mailing list through a public API route. The route is removed.
+Fix: WPML - Checkout now stays in the visitor's language.
+Fix: WPML - Translated recurring events now show all their dates.
+Fix: Tickets - The ticket form no longer fails to load when a theme or another plugin changes a shared script.
 
 = 4.1.32 (December 8, 2026) =
 New: MCP Server - Connect Claude, ChatGPT, Cursor and other AI apps to manage events after signing in on your own site.

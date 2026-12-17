@@ -9,24 +9,23 @@ defined( 'ABSPATH' ) || exit;
  *  - Orders & attendees ALWAYS reference the original (source-language) event ID.
  *  - Recurring children inherit from the translated parent — no per-child translations.
  *  - Emails are sent in the site default language (English), regardless of buyer language.
- *  - Event FAQs use `copy-once`: duplicated as a starting draft when a translation
- *    is created, then each language version owns its FAQs independently (edited via
- *    the normal post editor, no String Translation involvement).
+ *  - Event FAQs and schedule display text are sent to the translation editor.
  *  - Schedule posts (`etn-schedule`) are translatable per language. Their operational
  *    meta (`etn_schedule_date`, `hide_date_on_event_page`) is `copy` + runtime-synced
  *    via `etn_update_schedule_meta`. Display meta (`etn_schedule_day`,
- *    `etn_schedule_title`, `etn_schedule_topics`) is `copy-once` so each language
+ *    `etn_schedule_title`, `etn_schedule_topics`) is translatable so each language
  *    edits its own. The same runtime hook keeps topic time sub-keys
  *    (`etn_shedule_start_time` / `etn_shedule_end_time`) in sync inside the
  *    otherwise-independent `etn_schedule_topics` array.
  *
  * Known limitations — deferred:
- *  - Ticket variation names (`etn_ticket_variations[*][etn_ticket_name]`) stay
- *    identical across translations. Root cause: the name doubles as an identifier
- *    in the order pipeline (form field names, seatmap matching, price/slug lookup
- *    by name in `Event_Model::get_ticket_price_by_name`). Translating the display
- *    value would break order processing. Requires decoupling identity from display
- *    (route everything through `etn_ticket_slug`) before translation can be wired.
+ *  - Ticket names/descriptions are translated through a WPML string package
+ *    (core/wpml/string-packages.php) and exposed as read-only
+ *    `etn_ticket_display_*` keys. `etn_ticket_name` itself stays the source text
+ *    because it is an order identifier (price/slug lookup, seatmap matching), so
+ *    checkout, order and email text still show the source-language name.
+ *  - Speaker/organizer name, designation, bio and company use a per-user string
+ *    package, translated on front-end renders only.
  *  - Attendee extra-field labels (`attendee_extra_fields`) use copy-once: copied on
  *    initial translation creation but independently editable per language afterwards.
  *    Note: the label-to-meta-key derivation still means each language's attendees
@@ -217,7 +216,7 @@ function etn_update_event_meta( $meta_id, $post_id, $meta_key, $meta_value ) {
         'enable_legacy_certificate_template',
         'ticket_template',
 
-        // (etn_event_faq intentionally NOT synced — copy-once per-language; see file header.)
+        // FAQ text is translated separately.
 
         // Cross-plugin integrations
         'fluent_crm',
@@ -244,9 +243,11 @@ function etn_update_event_meta( $meta_id, $post_id, $meta_key, $meta_value ) {
     // will then re-enter this hook and fall through to the sibling sync below.
     $original_id = Etn_Wpml::original_id( $post_id, 'post_etn' );
     if ( $original_id && (int) $original_id !== (int) $post_id ) {
-        remove_action( 'updated_post_meta', 'etn_update_event_meta', 10 );
+        if ( 'etn_event_schedule' === $meta_key ) {
+            $meta_value = etn_wpml_map_schedule_ids( $meta_value, Etn_Wpml::post_lang( $original_id ) );
+        }
+        // Hook stays attached so the original's update fans out to the other siblings.
         update_post_meta( $original_id, $meta_key, $meta_value );
-        add_action( 'updated_post_meta', 'etn_update_event_meta', 10, 4 );
         return;
     }
 
@@ -271,11 +272,54 @@ function etn_update_event_meta( $meta_id, $post_id, $meta_key, $meta_value ) {
         if ( $sibling_id === (int) $post_id ) {
             continue;
         }
-        update_post_meta( $sibling_id, $meta_key, $meta_value );
+        $sibling_value = 'etn_event_schedule' === $meta_key
+            ? etn_wpml_map_schedule_ids( $meta_value, $info->language_code ?? '' )
+            : $meta_value;
+        update_post_meta( $sibling_id, $meta_key, $sibling_value );
     }
 
     add_action( 'added_post_meta',   'etn_update_event_meta', 10, 4 );
     add_action( 'updated_post_meta', 'etn_update_event_meta', 10, 4 );
+}
+
+/**
+ * Map schedule post IDs to one language, falling back to the original schedule
+ * when it has no translation yet.
+ */
+function etn_wpml_map_schedule_ids( $ids, $lang ) {
+    $ids = etn_safe_decode( $ids );
+    if ( ! is_array( $ids ) || ! $lang ) {
+        return $ids;
+    }
+    return array_map( function ( $id ) use ( $lang ) {
+        return (int) apply_filters( 'wpml_object_id', (int) $id, 'etn-schedule', true, $lang );
+    }, $ids );
+}
+
+/**
+ * Serve schedule IDs in the event's own language, so schedules translated after
+ * the event still show up without re-saving the original event.
+ */
+add_filter( 'get_post_metadata', 'etn_wpml_localize_event_schedule', 10, 4 );
+function etn_wpml_localize_event_schedule( $value, $object_id, $meta_key, $single ) {
+    if ( 'etn_event_schedule' !== $meta_key || null !== $value || ! Etn_Wpml::is_active() || 'etn' !== get_post_type( $object_id ) ) {
+        return $value;
+    }
+    $lang = Etn_Wpml::post_lang( $object_id );
+    if ( ! $lang ) {
+        return $value;
+    }
+
+    remove_filter( 'get_post_metadata', 'etn_wpml_localize_event_schedule', 10 );
+    $ids = get_post_meta( $object_id, 'etn_event_schedule', true );
+    add_filter( 'get_post_metadata', 'etn_wpml_localize_event_schedule', 10, 4 );
+
+    $mapped = etn_wpml_map_schedule_ids( $ids, $lang );
+    if ( ! is_array( $mapped ) ) {
+        return $value;
+    }
+    // get_metadata() unwraps index 0 when $single is true.
+    return [ $mapped ];
 }
 
 /**
@@ -609,21 +653,48 @@ function etn_wpml_sync_event_terms( $object_id, $terms, $tt_ids, $taxonomy, $app
  *
  * The wpml-config.xml declares schedule meta with two regimes:
  *   - `copy`       (etn_schedule_date, hide_date_on_event_page) — stay identical
- *   - `copy-once`  (etn_schedule_day, etn_schedule_title, etn_schedule_topics)
- *                  — duplicated as a starting draft, then per-language autonomous
+ *   - `translate`  (etn_schedule_day, etn_schedule_title, etn_schedule_topics)
+ *                  — text is translated independently
  *
  * WPML applies these actions at translation creation time. Once siblings exist,
  * runtime updates only touch the language version that was edited — leaving
  * `copy` siblings stale. We mirror the event-meta sync pattern here:
  *
  *   - For `copy` keys: push the new value to every translation sibling.
- *   - For `etn_schedule_topics` (declared `copy-once` so display text stays
+ *   - For `etn_schedule_topics` (declared `translate` so display text stays
  *     per-language): walk the topics array and propagate ONLY the operational
  *     time sub-keys to each sibling, preserving the sibling's translated topic
  *     titles, room labels, and objectives. Indexes that don't exist on the
  *     sibling are skipped — we never auto-add or auto-remove topics across
  *     languages, only sync times for topics the sibling already has.
  * ------------------------------------------------------------------------- */
+/**
+ * Schedules are created through the Eventin REST API, where WPML never assigns
+ * a language, so they were invisible to WPML and could not be translated.
+ */
+// REST-created events/schedules (and recurring children) get no WPML language row, so WPML hides them.
+add_action( 'save_post_etn-schedule', 'etn_wpml_ensure_schedule_language', 20 );
+add_action( 'save_post_etn', 'etn_wpml_ensure_schedule_language', 20 );
+function etn_wpml_ensure_schedule_language( $post_id ) {
+    if ( ! Etn_Wpml::is_active() || wp_is_post_revision( $post_id ) || Etn_Wpml::post_lang( $post_id ) ) {
+        return;
+    }
+    $parent = wp_get_post_parent_id( $post_id );
+    $lang   = $parent ? Etn_Wpml::post_lang( $parent ) : '';
+    if ( ! $lang ) {
+        $lang = Etn_Wpml::current_lang();
+    }
+    if ( ! $lang || 'all' === $lang ) {
+        $lang = Etn_Wpml::default_lang();
+    }
+    do_action( 'wpml_set_element_language_details', [
+        'element_id'    => $post_id,
+        'element_type'  => 'post_' . get_post_type( $post_id ),
+        'trid'          => false,
+        'language_code' => $lang,
+    ] );
+}
+
 add_action( 'added_post_meta',   'etn_update_schedule_meta', 10, 4 );
 add_action( 'updated_post_meta', 'etn_update_schedule_meta', 10, 4 );
 function etn_update_schedule_meta( $meta_id, $post_id, $meta_key, $meta_value ) {
@@ -647,9 +718,30 @@ function etn_update_schedule_meta( $meta_id, $post_id, $meta_key, $meta_value ) 
     // post first; that update will re-enter this hook and fan out to all siblings.
     $original_id = Etn_Wpml::original_id( $post_id, 'post_etn-schedule' );
     if ( $original_id && (int) $original_id !== (int) $post_id ) {
-        remove_action( 'updated_post_meta', 'etn_update_schedule_meta', 10 );
+        // A translation update must never replace the original topic text.
+        // The source schedule remains authoritative for topic times.
+        if ( 'etn_schedule_topics' === $meta_key ) {
+            $source = get_post_meta( $original_id, $meta_key, true );
+            $translated = is_array( $meta_value ) ? $meta_value : [];
+            foreach ( (array) $source as $idx => $topic ) {
+                if ( ! is_array( $topic ) || ! isset( $translated[ $idx ] ) || ! is_array( $translated[ $idx ] ) ) {
+                    continue;
+                }
+                foreach ( [ 'etn_shedule_start_time', 'etn_shedule_end_time' ] as $time_key ) {
+                    if ( array_key_exists( $time_key, $topic ) ) {
+                        $translated[ $idx ][ $time_key ] = $topic[ $time_key ];
+                    }
+                }
+            }
+            if ( $translated !== $meta_value ) {
+                remove_action( 'updated_post_meta', 'etn_update_schedule_meta', 10 );
+                update_post_meta( $post_id, $meta_key, $translated );
+                add_action( 'updated_post_meta', 'etn_update_schedule_meta', 10, 4 );
+            }
+            return;
+        }
+        // Hook stays attached so the original's update fans out to the other siblings.
         update_post_meta( $original_id, $meta_key, $meta_value );
-        add_action( 'updated_post_meta', 'etn_update_schedule_meta', 10, 4 );
         return;
     }
 
@@ -697,3 +789,5 @@ function etn_update_schedule_meta( $meta_id, $post_id, $meta_key, $meta_value ) 
     add_action( 'added_post_meta',   'etn_update_schedule_meta', 10, 4 );
     add_action( 'updated_post_meta', 'etn_update_schedule_meta', 10, 4 );
 }
+
+require_once __DIR__ . '/string-packages.php';

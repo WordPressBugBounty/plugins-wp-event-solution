@@ -73,7 +73,9 @@ class Cpt extends \Etn\Base\Cpt {
             'supports'            => false,
             'hierarchical'        => true,
             'public'              => true,
-            'show_ui'             => current_user_can( 'manage_etn_schedule' ),
+            // show_ui on so WPML's Translation Dashboard lists schedules; menu stays hidden (SPA manages them).
+            'show_ui'             => true,
+            'show_in_menu'        => false,
             'menu_icon'           => 'dashicons-text-page',
             'menu_position'       => 1,
             'show_in_admin_bar'   => false,
